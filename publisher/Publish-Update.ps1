@@ -33,10 +33,17 @@ foreach($relative in @('work/stage/app/skin/aftermath-skin.jar','work/music-rele
 }
 Push-Location -LiteralPath $workspace
 try {
+    & python work/menu-update/stage_update.py --presentation-only
+    if($LASTEXITCODE -ne 0){throw 'Source archive preparation failed.'}
     & python work/catalog-release/prepare.py
     if($LASTEXITCODE -ne 0){throw 'Client snapshot failed.'}
     & (Join-Path $workspace 'work/tools/inno/app/ISCC.exe') ('/DReleaseVersion='+$Version) (Join-Path $workspace 'work/music-release/setup.iss') *> (Join-Path $workspace 'work/github-publisher/build.log')
     if($LASTEXITCODE -ne 0){throw 'Installer compilation failed. See work/github-publisher/build.log.'}
+    $extracted=Join-Path $workspace ('work/github-publisher/verify-'+$Version+'-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+    & (Join-Path $workspace 'work/tools/innoextract/innoextract.exe') --silent --output-dir $extracted (Join-Path $workspace 'outputs/Project-Aftermath-Setup.exe') *> (Join-Path $workspace 'work/github-publisher/extract.log')
+    if($LASTEXITCODE -ne 0){throw 'Installer extraction failed.'}
+    & python work/catalog-release/verify.py $extracted
+    if($LASTEXITCODE -ne 0){throw 'Installer payload verification failed.'}
 }finally{Pop-Location}
 $installer=Join-Path $workspace 'outputs/Project-Aftermath-Setup.exe'
 $releaseFolder=Join-Path $workspace ('work/github-publisher/releases/'+$Version)
