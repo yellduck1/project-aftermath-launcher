@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="aftermath_presentation"
+version="1.0.0"
+displayName="Project Aftermath Presentation"
+description='''Client presentation: pins the Project Aftermath server and installs its icon.'''
+displayTest="IGNORE_ALL_VERSION"
+[[dependencies.aftermath_presentation]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.12,)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.aftermath_presentation]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="CLIENT"

@@ -1,0 +1,15 @@
+*.exe
+*.jar
+*.zip
+*.class
+*.log
+build/
+dist/
+.publisher.local.json
+*.dpapi
+*.pk8
+*.pem
+*.pfx
+*.p12
+.env
+updates/
