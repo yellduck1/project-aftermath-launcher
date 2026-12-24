@@ -84,8 +84,8 @@ final class AftermathView {
         views.add(buildHome(), "home");
         views.add(nativeHost, "native");
         frame.setContentPane(views);
-        frame.setMinimumSize(new Dimension(1080, 780));
-        frame.setSize(1120, 800);
+        frame.setMinimumSize(new Dimension(1080, 740));
+        frame.setSize(1160, 780);
         frame.setLocationRelativeTo(null);
         frame.setTitle("Project Aftermath — Launcher");
         try { frame.setIconImage(ImageIO.read(root.resolve("skin/icon.png").toFile())); }
@@ -97,8 +97,8 @@ final class AftermathView {
 
     private JPanel buildHome() throws Exception {
         Backdrop home = new Backdrop(root.resolve("skin/background.jpg"));
-        home.setLayout(new BorderLayout(32, 26));
-        home.setBorder(BorderFactory.createEmptyBorder(28, 34, 24, 34));
+        home.setLayout(new BorderLayout(26, 20));
+        home.setBorder(BorderFactory.createEmptyBorder(24, 30, 22, 30));
 
         JPanel header = transparent(new BorderLayout(20, 0));
         JPanel brand = transparent(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -110,7 +110,7 @@ final class AftermathView {
                 java.awt.font.TextAttribute.TRACKING, Float.valueOf(0.09f))));
         brand.add(wordmark);
         header.add(brand, BorderLayout.WEST);
-        JPanel nav = row(18);
+        JPanel nav = row(10);
         JButton discord = linkButton(communityCaption("Discord", "discord.project.url"));
         discord.addActionListener(e -> openCommunity("discord.project.url"));
         JButton mods = linkButton("Моды");
@@ -123,11 +123,11 @@ final class AftermathView {
 
         JPanel body = transparent(new GridBagLayout());
         JPanel left = column();
-        gap(left, 18);
+        gap(left, 12);
         left.add(new HeroTitle(root));
-        gap(left, 20);
+        gap(left, 16);
         left.add(status);
-        gap(left, 14);
+        gap(left, 12);
         connect.setFont(font(18, true));
         connect.putClientProperty("project.primary", Boolean.TRUE);
         connect.setHorizontalAlignment(SwingConstants.LEFT);
@@ -144,24 +144,25 @@ final class AftermathView {
             catch(IOException failure) { error(failure); }
         });
         left.add(connect);
-        gap(left, 12);
+        gap(left, 10);
+        updates = new UpdateController(frame, root);
         JPanel actions = transparent(new GridLayout(1, 2, 12, 0));
-        actions.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        JButton versions = button("Версии игры",12);
-        versions.addActionListener(e -> nativeAction("Версии игры", "versions", "openVersionManager"));
-        JButton servers = button("Серверы Legacy",12);
-        servers.setToolTipText("Список серверов и рекламные предложения Legacy Launcher");
-        servers.addActionListener(e -> showServers());
-        actions.add(versions); actions.add(servers);
+        actions.setPreferredSize(new Dimension(560, 46));
+        actions.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        play.setFont(font(14, true));
+        play.setToolTipText("Запустить игру без мгновенного подключения к серверу");
+        actions.add(play);
+        actions.add(updates.button);
         left.add(actions);
-        gap(left, 11);
-        JCheckBox force = new JCheckBox("Обновить клиент");
+        gap(left, 15);
+        JCheckBox force = new JCheckBox("Принудительно обновить файлы игры при запуске");
         force.setModel(nativeForce.getModel());
         TerminalControls.CheckIcon checkIcon = new TerminalControls.CheckIcon();
         force.setIcon(checkIcon); force.setSelectedIcon(checkIcon);
         force.setOpaque(false);
         force.setForeground(MUTED);
         force.setFont(font(11, false));
+        force.setToolTipText("Переустановить файлы выбранной версии Minecraft средствами Legacy Launcher");
         force.setAlignmentX(Component.LEFT_ALIGNMENT);
         left.add(force);
         gap(left, 16);
@@ -176,47 +177,55 @@ final class AftermathView {
 
         JPanel right = column();
         right.setPreferredSize(new Dimension(330, 400));
-        gap(right, 10);
-        JPanel profile = new Surface(18);
-        profile.add(cap("ПРОФИЛЬ")); gap(profile, 10);
+        JPanel server = new Surface(16);
+        server.add(cap("СЕРВЕР")); gap(server, 9);
+        server.add(new ServerIndicator(serverAddress())); gap(server, 3);
+        server.add(label(serverAddress(), 11, false, MUTED));
+        right.add(server); gap(right, 12);
+        JPanel profile = new Surface(16);
+        profile.add(cap("ПРОФИЛЬ")); gap(profile, 8);
         profileState.setFont(font(18, true));
-        profile.add(profileState); gap(profile, 12);
-        profile.add(mirrorCombo(nativeAccounts)); gap(profile, 10);
+        profile.add(profileState); gap(profile, 10);
+        profile.add(mirrorCombo(nativeAccounts)); gap(profile, 8);
         JButton account = button("Управление аккаунтами", 12);
         stretch(account, 36);
         account.addActionListener(e -> nativeAction("Профиль", "accounts", "openAccountEditor"));
         profile.add(account);
-        right.add(profile); gap(right,14);
-        JPanel pack = new Surface(18);
-        pack.add(cap("СБОРКА")); gap(pack,10);
-        pack.add(label(packCaption(),18,true,FG)); gap(pack,10);
-        pack.add(mirrorCombo(nativeVersions)); gap(pack,14);
-        pack.add(hairline()); gap(pack,11);
-        pack.add(label("СЕРВЕР",9,true,ORANGE)); gap(pack,6);
-        pack.add(label(serverAddress(),12,false,MUTED)); gap(pack,12);
-        stretch(play,36);
-        play.setToolTipText("Запустить игру без подключения к серверу");
-        pack.add(play);
+        right.add(profile); gap(right,12);
+        JPanel pack = new Surface(16);
+        pack.add(cap("УСТАНОВЛЕННАЯ СБОРКА")); gap(pack,8);
+        pack.add(label(packCaption(),17,true,FG)); gap(pack,6);
+        pack.add(label("CORE " + modVersion("core") + "  ·  FACTIONS " + modVersion("factions"), 11, false, MUTED));
+        gap(pack, 4);
+        pack.add(label("GEAR " + modVersion("gear") + " · VEHICLES " + modVersion("vehicles"), 11, false, MUTED));
+        gap(pack, 4);
+        pack.add(label("VOICE " + modVersion("voice"), 11, false, MUTED));
+        gap(pack, 10);
+        pack.add(mirrorCombo(nativeVersions));
         right.add(pack); right.add(Box.createVerticalGlue());
 
         GridBagConstraints c = new GridBagConstraints();
         c.gridx=0; c.gridy=0; c.weightx=1; c.weighty=1;
-        c.fill=GridBagConstraints.BOTH; c.insets=new Insets(0,0,0,40);
+        c.fill=GridBagConstraints.BOTH; c.insets=new Insets(0,0,0,30);
         body.add(left,c);
         c.gridx=1; c.weightx=0; c.insets=new Insets(0,0,0,0);
         body.add(right,c);
         home.add(body, BorderLayout.CENTER);
 
-        JPanel footer = transparent(new BorderLayout(32, 0));
+        JPanel footer = transparent(new BorderLayout(28, 0));
         JPanel footerLeft = column();
         footerLeft.add(Box.createVerticalGlue());
-        JPanel files = row(20);
+        JPanel files = row(8);
         JButton game = linkButton("Папка игры");
         game.addActionListener(e -> openFolder(root.resolve("game")));
         JButton logs = linkButton("Журнал");
         logs.addActionListener(e -> openFolder(root.resolve("game/logs")));
-        updates=new UpdateController(frame,root);
-        files.add(game); files.add(logs); files.add(updates.button);
+        JButton versions = linkButton("Версии игры");
+        versions.addActionListener(e -> nativeAction("Версии игры", "versions", "openVersionManager"));
+        JButton servers = linkButton("Серверы Legacy");
+        servers.setToolTipText("Список серверов и рекламные предложения Legacy Launcher");
+        servers.addActionListener(e -> showServers());
+        files.add(game); files.add(logs); files.add(versions); files.add(servers);
         footerLeft.add(files); gap(footerLeft, 9);
         JButton credits = linkButton("На основе Legacy Launcher 170.2");
         credits.setFont(font(10, false));
@@ -236,16 +245,25 @@ final class AftermathView {
     }
 
     private String packCaption() {
-        Properties info = new Properties();
-        try (InputStream input = Files.newInputStream(root.resolve("skin/pack-info.properties"))) {
-            info.load(input);
-        } catch (IOException ignored) { }
         int count = 0;
         try (DirectoryStream<Path> mods = Files.newDirectoryStream(root.resolve("game/mods"), "*.jar")) {
             for (Path mod : mods) if (Files.isRegularFile(mod)) count++;
         } catch (IOException ignored) { }
-        String version = info.getProperty("pack.version", "Сборка");
-        return version + " · " + count + " модов";
+        int last = count % 10, tens = count % 100;
+        String word = tens >= 11 && tens <= 14 ? "модов" : last == 1 ? "мод" : last >= 2 && last <= 4 ? "мода" : "модов";
+        return count + " " + word + "  ·  1.20.1";
+    }
+
+    private String modVersion(String module) {
+        String prefix = "aftermath_" + module + "-";
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(root.resolve("game/mods"), prefix + "*.jar")) {
+            for (Path file : files) {
+                if (!Files.isRegularFile(file)) continue;
+                String name = file.getFileName().toString();
+                return name.substring(prefix.length(), name.length() - 4);
+            }
+        } catch (IOException ignored) { }
+        return "—";
     }
 
     private static JButton linkButton(String text) {
@@ -278,6 +296,9 @@ final class AftermathView {
             setOpaque(false);
             setAlignmentX(Component.LEFT_ALIGNMENT);
             setBorder(BorderFactory.createEmptyBorder(padding,padding,padding,padding));
+        }
+        @Override public Dimension getMaximumSize() {
+            return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
         }
         protected void paintComponent(Graphics g) {
             Graphics2D gg = (Graphics2D) g.create();
@@ -315,7 +336,7 @@ final class AftermathView {
     void refresh() {
         try {
             String text=nativePlay.getText();
-            play.setText(text==null || text.trim().isEmpty() ? "ЗАПУСТИТЬ" : text.toUpperCase(java.util.Locale.ROOT));
+            play.setText(text==null || text.trim().isEmpty() || "запустить".equalsIgnoreCase(text.trim()) ? "ЗАПУСТИТЬ ИГРУ" : text.toUpperCase(java.util.Locale.ROOT));
             play.setEnabled(nativePlay.isEnabled());
             Object account=call(nativeAccounts,"getAccount");
             profileState.setText(account==null ? "Не подключён" : "Профиль выбран");

@@ -13,11 +13,15 @@ import javax.swing.*;
 final class UpdateController {
     private final JFrame frame;
     private final Path root;
-    final JButton button=AftermathView.button("Обновления",11);
+    final JButton button=AftermathView.button("Проверить обновления",13);
     private UpdateRelease available;
     private boolean working;
     UpdateController(JFrame frame,Path root) {
-        this.frame=frame;this.root=root;button.addActionListener(event->{if(available==null)check(true);else offer();});
+        this.frame=frame;this.root=root;
+        button.setFont(AftermathView.font(13,true));
+        button.putClientProperty("project.update",Boolean.TRUE);
+        button.setToolTipText("Проверить новую версию Project Aftermath на GitHub");
+        button.addActionListener(event->{if(available==null)check(true);else offer();});
         javax.swing.Timer startup=new javax.swing.Timer(5000,event->check(false));startup.setRepeats(false);startup.start();
     }
     private void check(final boolean manual) {
@@ -28,10 +32,12 @@ final class UpdateController {
                 working=false;button.setEnabled(true);
                 try {
                     UpdateRelease release=get();available=release.newerThan(UpdateRelease.CURRENT_VERSION)?release:null;
-                    button.setText(available==null?"Обновления":"Обновить до "+available.version);
+                    button.setText(available==null?"Проверить обновления":"Обновить до "+available.version);
+                    button.putClientProperty("project.updateAvailable",available!=null);
+                    button.repaint();
                     button.setToolTipText("Текущая версия: "+UpdateRelease.CURRENT_VERSION);
                     if(manual){if(available!=null)offer();else JOptionPane.showMessageDialog(frame,"Установлена последняя версия: "+UpdateRelease.CURRENT_VERSION,"Обновления",JOptionPane.INFORMATION_MESSAGE);}
-                }catch(Exception failure){button.setText("Обновления");button.setToolTipText(message(failure));if(manual)JOptionPane.showMessageDialog(frame,message(failure),"Обновления",JOptionPane.INFORMATION_MESSAGE);}
+                }catch(Exception failure){button.setText("Проверить обновления");button.setToolTipText(message(failure));if(manual)JOptionPane.showMessageDialog(frame,message(failure),"Обновления",JOptionPane.INFORMATION_MESSAGE);}
             }
         }.execute();
     }
@@ -63,7 +69,7 @@ final class UpdateController {
                     if(isCancelled())return;
                     Path installer=get();
                     int choice=JOptionPane.showOptionDialog(frame,"Обновление скачано и проверено.\n\nУстановка начнётся после того, как ты закроешь игру и лаунчер.\nМиры и пользовательские настройки сохранятся.","Обновление готово",JOptionPane.DEFAULT_OPTION,JOptionPane.INFORMATION_MESSAGE,null,new String[]{"Установить после закрытия","Позже"},"Установить после закрытия");
-                    if(choice==0){schedule(installer,release);button.setText("Обновление ожидает закрытия");button.setEnabled(false);}
+                    if(choice==0){schedule(installer,release);button.setText("Готово к установке");button.setToolTipText("Обновление установится после закрытия игры и лаунчера");button.setEnabled(false);}
                 }catch(Exception failure){JOptionPane.showMessageDialog(frame,message(failure),"Обновление не установлено",JOptionPane.ERROR_MESSAGE);}
             }
         };

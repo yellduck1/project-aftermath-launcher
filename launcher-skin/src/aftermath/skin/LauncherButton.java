@@ -17,19 +17,21 @@ final class LauncherButton extends JButton {
         boolean primary=Boolean.TRUE.equals(getClientProperty("project.primary"));
         boolean link=Boolean.TRUE.equals(getClientProperty("project.link"));
         boolean caption=Boolean.TRUE.equals(getClientProperty("project.caption"));
+        boolean update=Boolean.TRUE.equals(getClientProperty("project.update"));
+        boolean updateAvailable=Boolean.TRUE.equals(getClientProperty("project.updateAvailable"));
         boolean hover=getModel().isRollover() && isEnabled(),down=getModel().isPressed();
         if(!caption) {
-            gg.setColor(new Color(down?0x302013:(hover?0x21180f:0x0d0e0e)));
+            gg.setColor(new Color(down?0x302013:(hover?0x302013:(updateAvailable && isEnabled()?0x442713:update?0x21170e:0x0d0e0e))));
             gg.fillRect(0,0,getWidth(),getHeight());
-            gg.setColor(!isEnabled()?new Color(0x514232):(hover || hasFocus()?new Color(0xe29442):new Color(primary?0xb76c27:0x8b511e)));
+            gg.setColor(!isEnabled()?new Color(0x514232):(hover || hasFocus() || updateAvailable?new Color(0xe29442):new Color(primary || update?0xb76c27:0x8b511e)));
             gg.drawRect(0,0,getWidth()-1,getHeight()-1);
             gg.setColor(isEnabled()?AftermathView.ORANGE:new Color(0x6f5032));
-            gg.fillRect(0,0,primary || hover?3:2,getHeight());
+            gg.fillRect(0,0,primary || hover || update?3:2,getHeight());
         }
         if(hasFocus() && !caption){gg.setColor(new Color(210,123,44,100));gg.drawRect(3,3,getWidth()-7,getHeight()-7);}
         gg.setFont(getFont());FontMetrics metrics=gg.getFontMetrics();String text=getText()==null?"":getText();
         if(!caption)text=text.toUpperCase(java.util.Locale.ROOT);
-        gg.setColor(isEnabled()?(hover?new Color(0xffe3bb):(caption?getForeground():AftermathView.FG)):new Color(0x7f7468));
+        gg.setColor(isEnabled()?(hover?new Color(0xffe3bb):(caption?getForeground():update?new Color(0xefae61):AftermathView.FG)):new Color(0x7f7468));
         int x=getHorizontalAlignment()==SwingConstants.LEFT?Math.max(caption?0:12,getInsets().left):(getWidth()-metrics.stringWidth(text))/2;
         int y=(getHeight()-metrics.getHeight())/2+metrics.getAscent();
         gg.clipRect(0,0,getWidth()-(primary?40:0),getHeight());gg.drawString(text,x,y);gg.setClip(null);
